@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nudee Store - ตู้คีบตุ๊กตา</title>
+
+  <!-- Google Fonts: Fredoka (สำหรับชื่อร้านภาษาอังกฤษโค้งมน) และ Mitr / Prompt (สำหรับภาษาไทยอ่านง่าย) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Mitr:wght@400;500;600&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --sky-top: #A6D7FF;
+      --sky-mid: #CBE7FF;
+      --sky-bot: #E7F5FF;
+      --hill-back: #D2F3DA;
+      --hill-front: #BFECC8;
+      --yellow-main: #FFED99;
+      --yellow-light: #FFF7CC;
+      --yellow-dark: #ECCB62;
+      --blue-main: #7EC0FA;
+      --blue-light: #AED8FF;
+      --blue-dark: #549CE4;
+      --blue-text: #2273BE;
+      --cream-tile: #FFFBEF;
+      --blue-tile: #B4DBFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--sky-top);
+      overflow-x: hidden;
+      color: var(--blue-text);
+    }
+
+    /* ==================== 1. เลเยอร์ฉากหลัง (ท้องฟ้า + เนินเขา + พื้นตาราง) ==================== */
+    .scene-wrapper {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px 12px 36px;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 70%);
+      overflow-x: hidden;
+    }
+
+    /* เนินเขาพาสเทลด้านหลัง */
+    .bg-hills {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 24vh;
+      height: 34vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .hill {
+      position: absolute;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .hill-left-back {
+      width: 65vw;
+      height: 220px;
+      left: -18vw;
+      bottom: 24px;
+      background: linear-gradient(180deg, #D0F2D8 0%, var(--hill-back) 100%);
+    }
+
+    .hill-right-back {
+      width: 70vw;
+      height: 240px;
+      right: -20vw;
+      bottom: 20px;
+      background: linear-gradient(180deg, #CCF0D4 0%, var(--hill-back) 100%);
+    }
+
+    .hill-left-front {
+      width: 55vw;
+      height: 165px;
+      left: -12vw;
+      bottom: -20px;
+      background: linear-gradient(180deg, #C2ECCB 0%, var(--hill-front) 100%);
+    }
+
+    .hill-right-front {
+      width: 58vw;
+      height: 175px;
+      right: -12vw;
+      bottom: -20px;
+      background: linear-gradient(180deg, #BEEAC7 0%, var(--hill-front) 100%);
+    }
+
+    /* ของตกแต่งฉากหลัง (ผีเสื้อและเห็ดจากไฟล์ต้นฉบับ) */
+    .bg-decor-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .decor-item {
+      position: absolute;
+      object-fit: contain;
+      user-select: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .decor-butterfly-1 {
+      top: 13%;
+      left: max(3%, calc(50% - 310px));
+      width: clamp(46px, 9vw, 76px);
+      animation: floatGentle 4.2s ease-in-out infinite;
+    }
+
+    .decor-butterfly-2 {
+      top: 26%;
+      right: max(3%, calc(50% - 310px));
+      width: clamp(40px, 8vw, 66px);
+      transform: scaleX(-1);
+      animation: floatGentleFlip 5s ease-in-out infinite;
+    }
+
+    .decor-mushroom-1 {
+      bottom: calc(24vh - 8px);
+      left: max(2%, calc(50% - 300px));
+      width: clamp(48px, 10vw, 82px);
+    }
+
+    .decor-mushroom-2 {
+      bottom: calc(24vh - 10px);
+      right: max(2%, calc(50% - 300px));
+      width: clamp(44px, 9vw, 74px);
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    @keyframes floatGentleFlip {
+      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-3deg); }
+      50% { transform: scaleX(-1) translateY(-9px) rotate(5deg); }
+    }
+
+    /* พื้นตารางฟ้าสลับครีมใต้ตู้ */
+    .checkered-floor {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 26vh;
+      min-height: 170px;
+      z-index: 1;
+      pointer-events: none;
+      background-color: var(--cream-tile);
+      background-image:
+        linear-gradient(45deg, var(--blue-tile) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--blue-tile) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--blue-tile) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--blue-tile) 75%);
+      background-size: 56px 56px;
+      background-position: 0 0, 0 28px, 28px -28px, -28px 0;
+      border-top: 4px solid rgba(154, 208, 255, 0.7);
+      box-shadow: inset 0 18px 26px -14px rgba(114, 182, 245, 0.38);
+      transform-origin: bottom center;
+    }
+
+    /* ==================== 2. แถบเครื่องมือด้านบน (โหมดทดลอง + ปุ่มเสียง + ปุ่มใส่รูปต้นฉบับ) ==================== */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+      border: 2px solid #8CC6FA;
+      color: var(--blue-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 rgba(114, 182, 245, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* ==================== 3. โครงสร้างหลักของตู้คีบตุ๊กตา ==================== */
+    .machine-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    /* พื้นที่ด้านบนป้ายสำหรับมาสคอต + ดวงอาทิตย์ */
+    .machine-crown {
+      position: relative;
+      width: 100%;
+      height: 64px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 14;
+      margin-bottom: -26px;
+      pointer-events: none;
+    }
+
+    /* ดวงอาทิตย์ด้านขวาบน */
+    .sun-decor {
+      position: absolute;
+      right: 11%;
+      bottom: 2px;
+      width: 84px;
+      height: 84px;
+      z-index: 1;
+      filter: drop-shadow(0 4px 8px rgba(235, 190, 60, 0.28));
+      animation: sunPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.04) rotate(4deg); }
+    }
+
+    /* มาสคอตต้นฉบับเหนือป้ายก้อนเมฆ */
+    .mascot-holder {
+      position: relative;
+      z-index: 5;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .mascot-img {
+      max-height: 76px;
+      max-width: 116px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(45, 108, 175, 0.22));
+      animation: mascotBounce 3.2s ease-in-out infinite;
+    }
+
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ตัวตู้หลัก (ทรงโค้งมนพาสเทล 3D เหมือนภาพตัวอย่างที่ 1) */
+    .claw-cabinet {
+      position: relative;
+      width: 100%;
+      border-radius: 56px 56px 40px 40px;
+      background: linear-gradient(180deg, #FFF7C8 0%, #FFEC94 42%, #FDE37D 100%);
+      border: 4px solid #8CC6FA;
+      box-shadow:
+        0 18px 34px rgba(56, 117, 180, 0.22),
+        inset 0 8px 14px rgba(255, 255, 255, 0.85),
+        inset 0 -10px 18px rgba(217, 174, 58, 0.34);
+      padding-bottom: 18px;
+      overflow: visible;
+    }
+
+    /* ซุ้มโค้งเหลืองด้านบนซ้าย-ขวาแบบภาพตัวอย่าง */
+    .claw-cabinet::before,
+    .claw-cabinet::after {
+      content: '';
+      position: absolute;
+      top: -12px;
+      width: 36%;
+      height: 46px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #FFF6C2 0%, #FFE885 100%);
+      box-shadow: inset 0 5px 8px rgba(255, 255, 255, 0.9);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .claw-cabinet::before { left: 4%; }
+    .claw-cabinet::after { right: 4%; }
+
+    /* ส่วนหัวตู้ + ป้ายก้อนเมฆ Nudee Store */
+    .cabinet-header {
+      position: relative;
+      padding: 16px 14px 0;
+      background: linear-gradient(180deg, #8EC9FC 0%, #6EB5F5 100%);
+      border-radius: 50px 50px 22px 22px;
+      box-shadow:
+        0 4px 10px rgba(62, 126, 192, 0.2),
+        inset 0 5px 10px rgba(255, 255, 255, 0.6);
+      z-index: 12;
+    }
+
+    /* ดอกเดซี่มุมซ้าย-ขวาบนแถบสีฟ้า */
+    .header-corner-daisy {
+      position: absolute;
+      bottom: -8px;
+      width: 34px;
+      height: 34px;
+      z-index: 18;
+      filter: drop-shadow(0 3px 4px rgba(45, 98, 155, 0.22));
+      pointer-events: none;
+    }
+    .header-corner-daisy.left { left: 6px; }
+    .header-corner-daisy.right { right: 6px; }
+
+    .cloud-sign-wrap {
+      position: relative;
+      margin: -14px auto 4px;
+      width: 90%;
+      min-height: 68px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFF 100%);
+      border-radius: 44px;
+      border: 4px solid #8CC6FA;
+      box-shadow:
+        0 6px 10px rgba(62, 124, 188, 0.22),
+        inset 0 -7px 12px rgba(212, 232, 252, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+    }
+
+    /* ก้อนเมฆนูนด้านบนของป้าย */
+    .cloud-sign-wrap::before,
+    .cloud-sign-wrap::after {
+      content: '';
+      position: absolute;
+      background: #FFFFFF;
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .cloud-sign-wrap::before {
+      width: 68px;
+      height: 46px;
+      top: -16px;
+      left: 18%;
+      border-top: 4px solid #8CC6FA;
+    }
+
+    .cloud-sign-wrap::after {
+      width: 78px;
+      height: 50px;
+      top: -18px;
+      right: 18%;
+      border-top: 4px solid #8CC6FA;
+    }
+
+    .brand-title {
+      position: relative;
+      z-index: 2;
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      font-size: clamp(26px, 7.5vw, 35px);
+      font-weight: 700;
+      color: #2B84D6;
+      letter-spacing: 0.4px;
+      text-shadow:
+        0 2px 0 #BCE0FF,
+        0 4px 6px rgba(43, 132, 214, 0.18);
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    /* ดอกเดซี่ตกแต่งป้าย */
+    .daisy-badge {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* ระบายโค้งเหลืองสลับฟ้าใต้ป้าย */
+    .scallop-row {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      padding: 0 6px;
+      margin-top: 4px;
+      margin-bottom: -14px;
+      position: relative;
+      z-index: 15;
+    }
+
+    .scallop {
+      flex: 1;
+      height: 22px;
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 3px 4px rgba(56, 117, 180, 0.18), inset 0 -3px 5px rgba(0, 0, 0, 0.06);
+    }
+
+    .scallop.yellow { background: linear-gradient(180deg, #FFF2A6 0%, #FFE270 100%); }
+    .scallop.blue   { background: linear-gradient(180deg, #9AD0FF 0%, #6FB3F2 100%); }
+
+    /* ==================== 4. ตู้กระจก + เลเยอร์รางหัวคีบ + เลเยอร์ตุ๊กตา ==================== */
+    .glass-frame-outer {
+      position: relative;
+      margin: 14px 14px 10px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #74B8F5 0%, #92CAFA 100%);
+      padding: 8px;
+      box-shadow:
+        inset 0 4px 10px rgba(44, 102, 165, 0.32),
+        0 3px 0 rgba(255, 255, 255, 0.78);
+    }
+
+    .playfield {
+      position: relative;
+      width: 100%;
+      height: clamp(265px, 44vh, 335px);
+      border-radius: 17px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #9AD1FC 0%, #B4DFFE 66%, #A5D5FA 100%);
+      box-shadow: inset 0 12px 26px rgba(48, 110, 175, 0.22);
+    }
+
+    /* ผนังด้านข้างและพื้นภายในตู้แบบมีมิติ 3D เหมือนภาพตัวอย่างที่ 1 */
+    .cabinet-inner-wall-left,
+    .cabinet-inner-wall-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 30px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cabinet-inner-wall-left {
+      left: 0;
+      background: linear-gradient(90deg, rgba(118, 174, 224, 0.42) 0%, rgba(255, 255, 255, 0.25) 68%, transparent 100%);
+      border-right: 1.5px solid rgba(255, 255, 255, 0.55);
+    }
+    .cabinet-inner-wall-right {
+      right: 0;
+      background: linear-gradient(-90deg, rgba(118, 174, 224, 0.42) 0%, rgba(255, 255, 255, 0.25) 68%, transparent 100%);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .cabinet-inner-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 62px;
+      background: linear-gradient(180deg, #C7E7FF 0%, #A9D6FB 55%, #95C8F5 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 8px 16px rgba(255, 255, 255, 0.45);
+      z-index: 1;
+    }
+
+    /* หลอดไฟ LED บนเพดานตู้ */
+    .ceiling-lights {
+      position: absolute;
+      top: 5px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .led-dot {
+      width: 24px;
+      height: 8px;
+      border-radius: 999px;
+      background: #FFFDF0;
+      box-shadow: 0 0 12px 4px rgba(255, 248, 200, 0.9);
+    }
+
+    /* รางเหล็กด้านบนสำหรับหัวคีบ */
+    .claw-rail {
+      position: absolute;
+      top: 20px;
+      left: 10px;
+      right: 10px;
+      height: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .rail-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #F5F9FC 0%, #B7C6D6 55%, #8495A7 100%);
+      box-shadow: 0 2px 4px rgba(40, 82, 128, 0.25);
+    }
+
+    /* เลเยอร์หัวคีบ (ขยับแยกอิสระพร้อมแรงเฉื่อยแกว่งสมจริง) */
+    .claw-assembly {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      will-change: left;
+    }
+
+    /* สายไฟขดเกลียวข้างรถเข็นแบบภาพตัวอย่าง */
+    .claw-coil-cord {
+      position: absolute;
+      top: 24px;
+      left: -12px;
+      width: 24px;
+      height: 30px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* ตัวแขวนสายสลิง+หัวคีบที่แกว่งตามแรงเฉื่อย */
+    .claw-pendulum {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    /* รถเข็นสีเหลืองพร้อมก้อนเมฆฟ้า */
+    .claw-trolley {
+      width: 52px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #FFF3AE 0%, #FFE06B 100%);
+      border: 2.5px solid #E5B942;
+      box-shadow: 0 3px 6px rgba(45, 90, 140, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .trolley-cloud {
+      width: 26px;
+      height: 14px;
+      background: #6EB5F5;
+      border-radius: 12px;
+      position: relative;
+      box-shadow: inset 0 -2px 3px rgba(40, 96, 158, 0.25);
+    }
+
+    .trolley-cloud::before {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #6EB5F5;
+      border-radius: 50%;
+      top: -5px;
+      left: 7px;
+    }
+
+    /* สายสลิงยืด-หด */
+    .claw-cable {
+      width: 5px;
+      height: 14px;
+      background: linear-gradient(90deg, #8A99A8, #EDF3F8, #7F8E9D);
+      border-radius: 2px;
+      will-change: height;
+    }
+
+    /* ตัวหนีบโลหะ 3 ขา */
+    .claw-head {
+      position: relative;
+      width: 66px;
+      height: 50px;
+      margin-top: -2px;
+    }
+
+    .claw-hub {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 16px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #95A5B5, #F5F9FC, #8C9CAC);
+      border: 1.5px solid #6E7E8E;
+      z-index: 3;
+    }
+
+    .claw-prong {
+      position: absolute;
+      top: 10px;
+      width: 26px;
+      height: 38px;
+      transform-origin: top center;
+      transition: transform 0.26s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .claw-prong-left {
+      left: 8px;
+      transform: rotate(22deg);
+    }
+
+    .claw-prong-right {
+      right: 8px;
+      transform: rotate(-22deg);
+    }
+
+    .claw-prong-center {
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 30px;
+      top: 12px;
+      z-index: 1;
+    }
+
+    /* สถานะอ้ากว้างตอนลง */
+    .claw-head.open .claw-prong-left { transform: rotate(34deg); }
+    .claw-head.open .claw-prong-right { transform: rotate(-34deg); }
+
+    /* สถานะหนีบปิด */
+    .claw-head.closed .claw-prong-left { transform: rotate(-4deg); }
+    .claw-head.closed .claw-prong-right { transform: rotate(4deg); }
+
+    /* เลเยอร์ตุ๊กตาภายในตู้ (แยกจากตู้และหัวคีบ) */
+    .dolls-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .doll-item {
+      position: absolute;
+      bottom: 8px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      will-change: left, bottom, transform;
+      transition: opacity 0.25s ease;
+    }
+
+    /* เงาตกกระทบบนพื้นตู้ให้ตุ๊กตาดูวางอยู่จริงในตู้ 3D */
+    .doll-item::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72%;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(44, 98, 156, 0.34) 0%, rgba(44, 98, 156, 0.12) 55%, transparent 78%);
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .doll-item.lifted::after {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.4);
+    }
+
+    .doll-item img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 5px 5px rgba(42, 92, 146, 0.22));
+    }
+
+    /* แท็กสำรองเฉพาะกรณีที่ยังไม่ได้วางไฟล์ PNG จริงในโฟลเดอร์ assets */
+    .doll-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px dashed #5AA3E8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      color: var(--blue-text);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      box-shadow: 0 4px 8px rgba(45, 108, 175, 0.14);
+    }
+
+    .doll-item.swaying {
+      animation: dollSway 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes dollSway {
+      0% { transform: translateX(-50%) rotate(-7deg); }
+      100% { transform: translateX(-50%) rotate(7deg); }
+    }
+
+    /* เงากระจกด้านหน้า (อยู่เหนือสุดในตู้กระจก) */
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 18%, transparent 19%),
+        linear-gradient(120deg, transparent 78%, rgba(255, 255, 255, 0.16) 79%, rgba(255, 255, 255, 0.04) 90%, transparent 91%);
+      border-radius: 16px;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+    }
+
+    /* ข้อความแจ้งเตือนสั้นๆ ในตู้ ("ลองอีกครั้งนะ") */
+    .status-toast {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      z-index: 16;
+      background: rgba(255, 252, 238, 0.96);
+      border: 3px solid #72B6F5;
+      color: var(--blue-text);
+      font-weight: 600;
+      font-size: 18px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(40, 100, 165, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.5, 0.64, 1);
+      white-space: nowrap;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ==================== 5. แผงควบคุม (คันโยกซ้าย + ปุ่ม GRAB ขวา) ==================== */
+    .control-deck-band {
+      position: relative;
+      margin: 2px 0 12px;
+      padding: 6px 18px 10px;
+      background: linear-gradient(180deg, #98CEFC 0%, #74B7F5 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.65);
+      border-bottom: 3px solid #599EE3;
+      box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.5);
+    }
+
+    .control-deck {
+      position: relative;
+      margin: 0 auto;
+      padding: 12px 18px 14px;
+      border-radius: 30px;
+      background: linear-gradient(180deg, #A4D5FF 0%, #78B9F6 100%);
+      border: 3px solid #5D9FE4;
+      box-shadow:
+        0 7px 14px rgba(56, 114, 175, 0.28),
+        inset 0 4px 8px rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+    }
+
+    /* คันโยกหัวกลมสีฟ้า (ด้านซ้าย) */
+    .joystick-zone {
+      position: relative;
+      width: 112px;
+      height: 86px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      touch-action: none; /* ป้องกันหน้าเว็บเลื่อนขณะลากคันโยก */
+      cursor: grab;
+      user-select: none;
+    }
+
+    .joystick-zone:active {
+      cursor: grabbing;
+    }
+
+    .joystick-zone.disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .joystick-base {
+      position: relative;
+      width: 84px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #FFF3B0 0%, #F7D868 100%);
+      border: 3px solid #E2BB48;
+      box-shadow: 0 5px 0 rgba(168, 128, 32, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .joy-arrow {
+      font-size: 10px;
+      color: #4A90D9;
+      line-height: 1;
+      opacity: 0.9;
+    }
+
+    .joystick-stick-pivot {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: bottom center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.08s ease-out;
+      pointer-events: none;
+    }
+
+    .joystick-ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #BCE0FF 0%, #58A4EE 52%, #2F7BCE 100%);
+      border: 2px solid #3C86D6;
+      box-shadow: 0 5px 10px rgba(34, 88, 148, 0.35), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+      margin-bottom: -4px;
+      z-index: 2;
+    }
+
+    .joystick-shaft {
+      width: 11px;
+      height: 26px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #98A8B8, #F4F8FC, #7D8E9F);
+      border: 1px solid #6E7E8F;
+      z-index: 1;
+    }
+
+    /* ปุ่ม GRAB สีเหลือง (ด้านขวา) */
+    .grab-btn-ring {
+      padding: 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #529AE2 0%, #3E84CC 100%);
+      box-shadow: inset 0 3px 6px rgba(20, 62, 110, 0.35), 0 3px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .grab-btn {
+      width: 116px;
+      height: 62px;
+      border-radius: 999px;
+      border: 3px solid #F0C94B;
+      background: linear-gradient(180deg, #FFF5BA 0%, #FFE474 58%, #F8CF4C 100%);
+      color: #2172BF;
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #D8AD34,
+        0 10px 14px rgba(35, 86, 140, 0.28),
+        inset 0 3px 6px rgba(255, 255, 255, 0.9);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .grab-btn:active:not(:disabled),
+    .grab-btn.pressed {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #D8AD34,
+        0 3px 6px rgba(35, 86, 140, 0.25),
+        inset 0 2px 4px rgba(255, 255, 255, 0.7);
+    }
+
+    .grab-btn:disabled {
+      cursor: not-allowed;
+      filter: saturate(0.75) brightness(0.96);
+      transform: translateY(2px);
+      box-shadow: 0 4px 0 #D8AD34;
+    }
+
+    /* ==================== 6. ช่องรับตุ๊กตาด้านล่าง + ของตกแต่ง ==================== */
+    .cabinet-bottom {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 16px 6px;
+    }
+
+    .bottom-decor-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 64px;
+    }
+
+    .mini-cloud {
+      width: 56px;
+      height: 28px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 4px 8px rgba(176, 140, 42, 0.22), inset 0 -4px 6px rgba(220, 232, 245, 0.7);
+    }
+
+    .mini-cloud::before {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 24px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      top: -10px;
+      left: 14px;
+    }
+
+    /* ช่องรับตุ๊กตา */
+    .prize-chute-frame {
+      position: relative;
+      flex: 1;
+      max-width: 196px;
+      height: 92px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #8AC6FA 0%, #61A6EB 100%);
+      padding: 8px;
+      box-shadow:
+        0 5px 10px rgba(145, 112, 26, 0.22),
+        inset 0 3px 5px rgba(255, 255, 255, 0.65);
+    }
+
+    .prize-chute-hole {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #C79F34 0%, #E7C154 45%, #F8DC7B 100%);
+      box-shadow: inset 0 10px 18px rgba(112, 82, 12, 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .chute-scallops {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      z-index: 3;
+    }
+
+    .chute-scallop {
+      flex: 1;
+      height: 14px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .chute-scallop.blue { background: #74B7F5; }
+    .chute-scallop.yellow { background: #FFE680; }
+
+    /* ตุ๊กตาที่ตกลงมาในช่องรับ */
+    .chute-prize-preview {
+      position: relative;
+      z-index: 2;
+      height: 62px;
+      width: 62px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(-70px);
+      transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.2s ease;
+    }
+
+    .chute-prize-preview.dropped {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chute-prize-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* ขาตั้งตู้สีฟ้า */
+    .cabinet-feet {
+      width: 82%;
+      display: flex;
+      justify-content: space-between;
+      margin-top: -6px;
+      z-index: 9;
+    }
+
+    .cabinet-foot {
+      width: 64px;
+      height: 20px;
+      border-radius: 0 0 16px 16px;
+      background: linear-gradient(180deg, #62A7EB 0%, #4A8FD6 100%);
+      box-shadow: 0 6px 10px rgba(42, 92, 148, 0.28);
+    }
+
+    /* ==================== 7. ป้ายข้อความโปรโมชันใต้ตู้ ==================== */
+    .promo-banner {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      max-width: 420px;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 30px;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF6DC 100%);
+      border: 3px solid #F6E2A8;
+      box-shadow:
+        0 8px 18px rgba(45, 102, 160, 0.16),
+        inset 0 2px 6px rgba(255, 255, 255, 0.95);
+      text-align: center;
+      color: #1B6BB5;
+      font-family: 'Mitr', 'Prompt', sans-serif;
+      font-size: clamp(14px, 4vw, 17px);
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    .control-hint {
+      position: relative;
+      z-index: 12;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #2B6CA8;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    /* ==================== 8. หน้าต่างแสดงรางวัล & หน้าต่างจัดการรูปต้นฉบับ ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(30, 74, 122, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9E6 100%);
+      border: 4px solid #72B6F5;
+      border-radius: 30px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(28, 76, 128, 0.28);
+      animation: popIn 0.28s cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.84); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .prize-showcase {
+      width: 164px;
+      height: 164px;
+      margin: 12px auto 14px;
+      border-radius: 26px;
+      background: radial-gradient(circle, #FFFFFF 40%, #E7F4FF 100%);
+      border: 3px solid #BEE0FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      box-shadow: inset 0 4px 10px rgba(114, 182, 245, 0.2);
+      overflow: hidden;
+    }
+
+    .prize-showcase > div {
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .prize-showcase img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .prize-badge-box {
+      background: linear-gradient(180deg, #FFF7CC 0%, #FFE885 100%);
+      border: 2.5px solid #ECC44A;
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      color: #1D6CB5;
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.85);
+    }
+
+    .prize-badge-box.grand-prize {
+      background: linear-gradient(180deg, #FFF0F7 0%, #FFD6E8 100%);
+      border-color: #F48FB1;
+      color: #B82962;
+    }
+
+    .prize-badge-box.no-prize {
+      background: linear-gradient(180deg, #F3F8FF 0%, #E3F0FC 100%);
+      border-color: #A8CFF5;
+      color: #3D6C99;
+    }
+
+    .capture-proof-note {
+      background: #FFF9E6;
+      border: 2px dashed #EAB949;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #B45309;
+      line-height: 1.45;
+    }
+
+    .admin-modal-card {
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .admin-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2px solid #BFE0FF;
+      background: #FFFFFF;
+      color: #1E6DB7;
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .admin-input:focus {
+      border-color: #6DB2F2;
+    }
+
+    .link-item-card {
+      background: #FFFFFF;
+      border: 1.5px solid #CFE6FC;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .primary-action-btn {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 3px solid #E8BF43;
+      background: linear-gradient(180deg, #FFF3B0 0%, #FFE068 100%);
+      color: #1D6CB5;
+      font-family: 'Prompt', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #D4AA30;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .primary-action-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #D4AA30;
+    }
+
+    /* Asset Uploader Modal */
+    .asset-modal-card {
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border: 1.5px solid #CFE6FC;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .upload-label-btn {
+      background: #E8F4FF;
+      color: #1E6DB7;
+      border: 1.5px solid #8CC6FA;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-wrapper">
+    <!-- เลเยอร์ 1: ฉากหลังเนินเขาพาสเทล -->
+    <div class="bg-hills" aria-hidden="true">
+      <div class="hill hill-left-back"></div>
+      <div class="hill hill-right-back"></div>
+      <div class="hill hill-left-front"></div>
+      <div class="hill hill-right-front"></div>
+    </div>
+
+    <!-- เลเยอร์ 1.5: ของตกแต่งผีเสื้อและเห็ดจากไฟล์ต้นฉบับ (assets/butterfly.png, assets/mushroom.png) -->
+    <div class="bg-decor-layer" aria-hidden="true">
+      <img id="decorButterfly1" class="decor-item decor-butterfly-1" src="assets/butterfly.png" alt="" style="opacity:0;" />
+      <img id="decorButterfly2" class="decor-item decor-butterfly-2" src="assets/butterfly.png" alt="" style="opacity:0;" />
+      <img id="decorMushroom1" class="decor-item decor-mushroom-1" src="assets/mushroom.png" alt="" style="opacity:0;" />
+      <img id="decorMushroom2" class="decor-item decor-mushroom-2" src="assets/mushroom.png" alt="" style="opacity:0;" />
+    </div>
+
+    <!-- พื้นตารางฟ้าสลับครีมใต้ตู้ -->
+    <div class="checkered-floor" aria-hidden="true"></div>
+
+    <!-- แถบควบคุมเสริมด้านบน -->
+    <div class="top-bar">
+      <div id="modeBadge" class="pill-btn" style="cursor: default;">
+        <span id="modeLabel">✨ โหมดทดลองเล่น</span>
+        <span id="catchCounter" class="bg-sky-100 px-2 py-0.5 rounded-full text-sky-700">คีบได้ 0</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="soundToggleBtn" type="button" class="pill-btn" aria-label="เปิดหรือปิดเสียง">
+          🔊 เสียง
+        </button>
+        <button id="openAdminBtn" type="button" class="pill-btn">
+          🔐 หลังบ้าน
+        </button>
+        <button id="openAssetsBtn" type="button" class="pill-btn">
+          📁 รูปภาพ
+        </button>
+      </div>
+    </div>
+
+    <!-- เลเยอร์ 2: ตู้คีบตุ๊กตา Nudee Store -->
+    <main class="machine-stage">
+      <!-- ส่วนบนสุด: มาสคอตต้นฉบับ + ดวงอาทิตย์ -->
+      <div class="machine-crown">
+        <!-- ดวงอาทิตย์พาสเทลด้านขวาหลังป้าย -->
+        <svg class="sun-decor" viewBox="0 0 100 100" aria-hidden="true">
+          <g stroke="#FFE270" stroke-width="7" stroke-linecap="round">
+            <line x1="50" y1="8" x2="50" y2="20" />
+            <line x1="20" y1="20" x2="29" y2="29" />
+            <line x1="80" y1="20" x2="71" y2="29" />
+            <line x1="92" y1="50" x2="80" y2="50" />
+            <line x1="8" y1="50" x2="20" y2="50" />
+          </g>
+          <circle cx="50" cy="54" r="28" fill="#FFE784" stroke="#F6CC4C" stroke-width="3" />
+          <circle cx="42" cy="46" r="8" fill="#FFF7C8" opacity="0.7" />
+        </svg>
+
+        <!-- มาสคอตต้นฉบับเหนือป้าย Nudee Store -->
+        <div id="mascotHolder" class="mascot-holder">
+          <img id="mascotImg" class="mascot-img" src="assets/mascot.png" alt="Nudee Store Mascot" />
+        </div>
+      </div>
+
+      <!-- ตัวตู้คีบทรงโค้งมน -->
+      <section class="claw-cabinet" aria-label="ตู้คีบตุ๊กตา Nudee Store">
+        <!-- หัวตู้ + ป้ายก้อนเมฆ -->
+        <header class="cabinet-header">
+          <div class="cloud-sign-wrap">
+            <!-- ดอกเดซี่ตกแต่งซ้าย-ขวาและด้านบน -->
+            <svg class="daisy-badge" style="left:-10px; top:8px; width:30px; height:30px;" viewBox="0 0 40 40" aria-hidden="true">
+              <g fill="#FFFFFF" stroke="#E4EEF8" stroke-width="1">
+                <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+                <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+              </g>
+              <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+            </svg>
+            <svg class="daisy-badge" style="right:22%; top:-14px; width:24px; height:24px;" viewBox="0 0 40 40" aria-hidden="true">
+              <g fill="#FFFFFF" stroke="#E4EEF8" stroke-width="1">
+                <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+                <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+              </g>
+              <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+            </svg>
+            <svg class="daisy-badge" style="right:-8px; bottom:4px; width:28px; height:28px;" viewBox="0 0 40 40" aria-hidden="true">
+              <g fill="#FFFFFF" stroke="#E4EEF8" stroke-width="1">
+                <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+                <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+              </g>
+              <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+            </svg>
+
+            <h1 class="brand-title">Nudee Store</h1>
+          </div>
+
+          <!-- ดอกเดซี่มุมซ้าย-ขวาบนขอบสีฟ้าเหมือนภาพตัวอย่าง -->
+          <svg class="header-corner-daisy left" viewBox="0 0 40 40" aria-hidden="true">
+            <g fill="#FFFFFF" stroke="#E4EEF8" stroke-width="1">
+              <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+              <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+            </g>
+            <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+          </svg>
+          <svg class="header-corner-daisy right" viewBox="0 0 40 40" aria-hidden="true">
+            <g fill="#FFFFFF" stroke="#E4EEF8" stroke-width="1">
+              <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+              <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+            </g>
+            <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+          </svg>
+
+          <!-- ระบายโค้งเหลืองสลับฟ้า -->
+          <div class="scallop-row" aria-hidden="true">
+            <div class="scallop yellow"></div>
+            <div class="scallop blue"></div>
+            <div class="scallop yellow"></div>
+            <div class="scallop blue"></div>
+            <div class="scallop yellow"></div>
+            <div class="scallop blue"></div>
+            <div class="scallop yellow"></div>
+            <div class="scallop blue"></div>
+          </div>
+        </header>
+
+        <!-- กรอบตู้กระจก -->
+        <div class="glass-frame-outer">
+          <div id="playfield" class="playfield">
+            <div class="cabinet-inner-wall-left"></div>
+            <div class="cabinet-inner-wall-right"></div>
+            <div class="cabinet-inner-floor"></div>
+
+            <!-- ไฟเพดานตู้ -->
+            <div class="ceiling-lights" aria-hidden="true">
+              <div class="led-dot"></div>
+              <div class="led-dot"></div>
+              <div class="led-dot"></div>
+              <div class="led-dot"></div>
+            </div>
+
+            <!-- รางเหล็กด้านบน -->
+            <div class="claw-rail" aria-hidden="true">
+              <div class="rail-bar"></div>
+              <div class="rail-bar"></div>
+            </div>
+
+            <!-- เลเยอร์หัวคีบ -->
+            <div id="clawAssembly" class="claw-assembly" aria-hidden="true">
+              <!-- สายไฟขดเกลียวข้างรถเข็นแบบภาพตัวอย่าง -->
+              <svg class="claw-coil-cord" viewBox="0 0 28 34">
+                <path d="M4 2 C4 22, 18 28, 26 20" fill="none" stroke="#E8C97A" stroke-width="4" stroke-linecap="round" stroke-dasharray="2.5 3.5"/>
+              </svg>
+              <div class="claw-trolley">
+                <div class="trolley-cloud"></div>
+              </div>
+              <div id="clawPendulum" class="claw-pendulum">
+                <div id="clawCable" class="claw-cable"></div>
+                <div id="clawHead" class="claw-head">
+                  <div class="claw-hub"></div>
+                  <!-- ขาหนีบซ้าย -->
+                  <svg class="claw-prong claw-prong-left" viewBox="0 0 30 42">
+                    <path d="M22 2 C10 8, 4 20, 12 36" fill="none" stroke="#8C9CAD" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M22 2 C10 8, 4 20, 12 36" fill="none" stroke="#EDF4FA" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="13" cy="36" r="3.5" fill="#6F8091"/>
+                  </svg>
+                  <!-- ขาหนีบกลาง -->
+                  <svg class="claw-prong claw-prong-center" viewBox="0 0 12 34">
+                    <line x1="6" y1="2" x2="6" y2="28" stroke="#8C9CAD" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="6" cy="29" r="3" fill="#6F8091"/>
+                  </svg>
+                  <!-- ขาหนีบขวา -->
+                  <svg class="claw-prong claw-prong-right" viewBox="0 0 30 42">
+                    <path d="M8 2 C20 8, 26 20, 18 36" fill="none" stroke="#8C9CAD" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M8 2 C20 8, 26 20, 18 36" fill="none" stroke="#EDF4FA" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="17" cy="36" r="3.5" fill="#6F8091"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- เลเยอร์ตุ๊กตา (โหลดไฟล์ PNG จริงโดยตรง) -->
+            <div id="dollsLayer" class="dolls-layer"></div>
+
+            <!-- เงากระจกด้านหน้า -->
+            <div class="glass-sheen" aria-hidden="true"></div>
+
+            <div id="statusToast" class="status-toast" role="status" aria-live="polite">
+              ลองอีกครั้งนะ
+            </div>
+          </div>
+        </div>
+
+        <!-- แผงควบคุม: คันโยกซ้าย + ปุ่ม GRAB ขวา -->
+        <div class="control-deck-band">
+          <div class="control-deck">
+            <!-- คันโยกหัวกลมสีฟ้า -->
+            <div
+              id="joystickZone"
+              class="joystick-zone"
+              role="slider"
+              aria-label="คันโยกเลื่อนหัวคีบซ้ายขวา"
+              aria-valuemin="12"
+              aria-valuemax="88"
+              aria-valuenow="50"
+            >
+              <div id="joystickPivot" class="joystick-stick-pivot">
+                <div class="joystick-ball"></div>
+                <div class="joystick-shaft"></div>
+              </div>
+              <div class="joystick-base">
+                <span class="joy-arrow">◀</span>
+                <span class="joy-arrow">▶</span>
+              </div>
+            </div>
+
+            <!-- ปุ่ม GRAB สีเหลือง -->
+            <div class="grab-btn-ring">
+              <button id="grabBtn" type="button" class="grab-btn">
+                GRAB
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนล่างตู้: ช่องรับตุ๊กตา + ของตกแต่ง -->
+        <div class="cabinet-bottom">
+          <div class="bottom-decor-col" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 40 40">
+              <g fill="#FFFFFF" stroke="#E8EFF8" stroke-width="1">
+                <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+                <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+              </g>
+              <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+            </svg>
+            <div class="mini-cloud"></div>
+          </div>
+
+          <!-- ช่องรับตุ๊กตา -->
+          <div class="prize-chute-frame" aria-label="ช่องรับตุ๊กตา">
+            <div class="prize-chute-hole">
+              <div class="chute-scallops" aria-hidden="true">
+                <div class="chute-scallop blue"></div>
+                <div class="chute-scallop yellow"></div>
+                <div class="chute-scallop blue"></div>
+                <div class="chute-scallop yellow"></div>
+                <div class="chute-scallop blue"></div>
+              </div>
+              <div id="chutePrizePreview" class="chute-prize-preview"></div>
+            </div>
+          </div>
+
+          <div class="bottom-decor-col" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 40 40">
+              <g fill="#FFFFFF" stroke="#E8EFF8" stroke-width="1">
+                <circle cx="20" cy="8" r="6"/><circle cx="31" cy="15" r="6"/><circle cx="27" cy="28" r="6"/>
+                <circle cx="13" cy="28" r="6"/><circle cx="9" cy="15" r="6"/>
+              </g>
+              <circle cx="20" cy="19" r="6" fill="#FFE066"/>
+            </svg>
+            <div class="mini-cloud"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ขาตั้งตู้ -->
+      <div class="cabinet-feet" aria-hidden="true">
+        <div class="cabinet-foot"></div>
+        <div class="cabinet-foot"></div>
+      </div>
+    </main>
+
+    <!-- ป้ายข้อความโปรโมชันบนพื้นตารางใต้ตู้ -->
+    <aside class="promo-banner" aria-label="รายละเอียดสิทธิ์การเล่น">
+      <div>ทุกครั้งที่ลูกค้าซื้อครบ 40 .- จะได้ 1 สิทธิ์</div>
+      <div>หรือหากต้องการซื้อสิทธิ์เพิ่ม สิทธิ์ละ 19 .- เท่านั้น</div>
+    </aside>
+
+    <div class="control-hint">
+      ลากคันโยกซ้าย–ขวา (หรือกดลูกศร ◀ ▶ บนคอม) แล้วแตะ GRAB เพื่อคีบ!
+    </div>
+  </div>
+
+  <!-- หน้าต่างแสดงตุ๊กตาที่คีบได้ -->
+  <div id="winModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+    <div class="modal-card">
+      <div id="winModalSub" class="text-sm font-semibold text-sky-500 tracking-wide">🎉 ยินดีด้วย! คีบได้แล้ว</div>
+      <h2 id="winModalTitle" class="text-xl font-bold text-sky-800 mt-1">ตุ๊กตาจาก Nudee Store</h2>
+      <div id="winPrizeShowcase" class="prize-showcase"></div>
+      <div id="winPrizeBadge" class="prize-badge-box">
+        <div id="winPrizeCaption" class="text-xs font-medium opacity-80">รางวัลที่สุ่มได้</div>
+        <div id="winPrizeRewardText" class="text-lg font-bold mt-0.5">-</div>
+      </div>
+      <div id="captureProofNote" class="capture-proof-note">
+        📸 กรุณาแคปหน้าจอรางวัลนี้ไว้เป็นหลักฐานเพื่อส่งให้ร้านค้า
+      </div>
+      <p id="winPrizeName" class="text-xs font-medium text-sky-700 mb-3"></p>
+      <div class="flex flex-col gap-2">
+        <button id="playAgainBtn" type="button" class="primary-action-btn">
+          เล่นอีกครั้ง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างหลังบ้านสำหรับสร้างลิงก์จำกัดสิทธิ์ส่งลูกค้า -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card admin-modal-card">
+      <div class="flex items-center justify-between mb-2">
+        <h2 id="adminModalTitle" class="text-lg font-bold text-sky-800">🔐 หลังบ้านสร้างลิงก์สิทธิ์</h2>
+        <button id="closeAdminBtn" type="button" class="text-sky-600 font-bold text-xl px-2">&times;</button>
+      </div>
+      <p class="text-xs text-sky-700 mb-3 leading-relaxed">
+        กำหนดจำนวนสิทธิ์ต่อคนและจำนวนลิงก์ที่ต้องการสร้าง เมื่อลูกค้าเปิดลิงก์และเล่นครบสิทธิ์แล้ว สิทธิ์จะหมดทันทีและไม่สามารถรีเซ็ตได้
+      </p>
+
+      <!-- แบบฟอร์มสร้างลิงก์ -->
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-3 space-y-2.5">
+        <div>
+          <label class="block text-xs font-semibold text-sky-800 mb-1">ชื่อลูกค้า / หมายเหตุ (ไม่บังคับ)</label>
+          <input id="adminCustomerNote" type="text" class="admin-input" placeholder="เช่น คุณนุ่น / ออเดอร์ #102" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-sky-800 mb-1">จำนวนสิทธิ์ต่อลิงก์</label>
+            <input id="adminCreditsPerLink" type="number" min="1" max="50" value="1" class="admin-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sky-800 mb-1">จำนวนลิงก์ที่สร้าง</label>
+            <input id="adminLinkCount" type="number" min="1" max="50" value="1" class="admin-input" />
+          </div>
+        </div>
+        <button id="generateLinksBtn" type="button" class="primary-action-btn text-sm py-2.5">
+          ✨ สร้างลิงก์ส่งลูกค้า
+        </button>
+      </div>
+
+      <!-- แสดงอัตราการออกรางวัล -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3 text-[11px] text-sky-800 leading-relaxed">
+        <div class="font-semibold mb-1">🎯 อัตราสุ่มรางวัลเมื่อคีบตุ๊กตาได้ (ไม่การันตีทุกสิทธิ์):</div>
+        <div>• ไม่ได้รางวัล (45%) &nbsp;|&nbsp; • ส่วนลด 15 .- (26%)</div>
+        <div>• Netflix 1 วัน (16%) &nbsp;|&nbsp; • ส่วนลด 30 .- (10%)</div>
+        <div>• รางวัลใหญ่ (3% - น้อยที่สุด)</div>
+        <div class="text-sky-600 mt-0.5">* มีโอกาสคีบหลุด และคีบได้ตุ๊กตาก็มีโอกาสไม่ได้รางวัล</div>
+      </div>
+
+      <!-- รายการลิงก์ที่สร้างล่าสุด -->
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-bold text-sky-800">รายการลิงก์ที่สร้าง (<span id="generatedCountText">0</span>)</div>
+        <div class="flex gap-1.5">
+          <button id="copyAllLinksBtn" type="button" class="upload-label-btn">คัดลอกทั้งหมด</button>
+          <button id="clearLinksHistoryBtn" type="button" class="upload-label-btn" style="background:#FFF1F2;border-color:#FDA4AF;color:#BE123C;">ล้างรายการ</button>
+        </div>
+      </div>
+      <div id="adminFeedbackMsg" class="text-xs font-semibold text-emerald-600 mb-2 hidden"></div>
+      <div id="generatedLinksList" class="max-h-52 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างใส่ไฟล์ภาพ PNG ต้นฉบับโดยตรงในเบราว์เซอร์ -->
+  <div id="assetsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="assetsModalTitle">
+    <div class="modal-card asset-modal-card">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="assetsModalTitle" class="text-lg font-bold text-sky-800">📁 ใส่ไฟล์ภาพ PNG ต้นฉบับ</h2>
+        <button id="closeAssetsBtn" type="button" class="text-sky-600 font-bold text-xl px-2">&times;</button>
+      </div>
+      <p class="text-xs text-sky-700 mb-3 leading-relaxed">
+        ระบบจะโหลดไฟล์จากโฟลเดอร์ <code>assets/</code> อัตโนมัติ หรือคุณสามารถเลือกไฟล์ PNG ต้นฉบับจากเครื่องเพื่อทดสอบแสดงผลจริงทันที (ไม่มีการวาดทับหรือดัดแปลงภาพ)
+      </p>
+
+      <!-- เลือกตุ๊กตา 7 รูปพร้อมกัน -->
+      <div class="upload-row" style="background:#F2F9FF;">
+        <div>
+          <div class="font-semibold text-sky-800">ตุ๊กตาทั้ง 7 ตัว (เลือกหลายไฟล์ได้)</div>
+          <div class="text-[11px] text-sky-600">assets/doll-1.png ถึง doll-7.png</div>
+        </div>
+        <label class="upload-label-btn">
+          เลือก 7 รูป
+          <input id="multiDollInput" type="file" accept="image/png,image/*" multiple class="hidden" />
+        </label>
+      </div>
+
+      <!-- มาสคอต -->
+      <div class="upload-row">
+        <div>
+          <div class="font-semibold text-sky-800">มาสคอตเหนือป้าย</div>
+          <div class="text-[11px] text-sky-600">assets/mascot.png</div>
+        </div>
+        <label class="upload-label-btn">
+          เลือกไฟล์
+          <input id="mascotInput" type="file" accept="image/png,image/*" class="hidden" />
+        </label>
+      </div>
+
+      <!-- ผีเสื้อ -->
+      <div class="upload-row">
+        <div>
+          <div class="font-semibold text-sky-800">ผีเสื้อตกแต่งฉากหลัง</div>
+          <div class="text-[11px] text-sky-600">assets/butterfly.png</div>
+        </div>
+        <label class="upload-label-btn">
+          เลือกไฟล์
+          <input id="butterflyInput" type="file" accept="image/png,image/*" class="hidden" />
+        </label>
+      </div>
+
+      <!-- เห็ด -->
+      <div class="upload-row">
+        <div>
+          <div class="font-semibold text-sky-800">เห็ดตกแต่งฉากหลัง</div>
+          <div class="text-[11px] text-sky-600">assets/mushroom.png</div>
+        </div>
+        <label class="upload-label-btn">
+          เลือกไฟล์
+          <input id="mushroomInput" type="file" accept="image/png,image/*" class="hidden" />
+        </label>
+      </div>
+
+      <button id="doneAssetsBtn" type="button" class="primary-action-btn mt-3">
+        เสร็จสิ้นและกลับไปเล่น
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ========================================================================
+     * Nudee Store - Claw Machine Mini-Game
+     * - แยกเลเยอร์ฉากหลัง ตู้กระจก หัวคีบ และตุ๊กตาทั้ง 4 ตัวออกจากกันอย่างอิสระ
+     * - ระบบสุ่มรางวัลแบบถ่วงน้ำหนัก (รางวัลใหญ่โอกาสน้อยที่สุด และไม่การันตีได้ทุกสิทธิ์)
+     * - ระบบหลังบ้านสร้างลิงก์จำกัดสิทธิ์ส่งลูกค้า ใช้เสร็จแล้วหมดไป รีเซ็ตไม่ได้
+     * ========================================================================
+     */
+    // 1. รูปตุ๊กตาทั้ง 4 รูปในตู้คีบ (จัดวางมีมิติหน้า-หลังและเอียงเล็กน้อยให้ดูสมจริงในตู้)
+    const DOLL_CONFIGS = [
+      { id: 1, name: 'ตุ๊กตา Nudee #1', src: 'https://i.postimg.cc/TYDs0cBV/IMG-2835.png', x: 21, bottom: 20, size: 88, z: 6, tilt: -4 },
+      { id: 2, name: 'ตุ๊กตา Nudee #2', src: 'https://i.postimg.cc/Jh1d1C0j/IMG-2836.png', x: 40, bottom: 10, size: 92, z: 7, tilt: 3 },
+      { id: 3, name: 'ตุ๊กตา Nudee #3', src: 'https://i.postimg.cc/h4knKhBp/IMG-2843.png', x: 61, bottom: 21, size: 88, z: 6, tilt: -3 },
+      { id: 4, name: 'ตุ๊กตา Nudee #4', src: 'https://i.postimg.cc/cJLyFnRW/IMG-2837.png', x: 80, bottom: 11, size: 92, z: 7, tilt: 4 },
+    ];
+
+    // 1.5 ตารางสุ่มรางวัลแบบถ่วงน้ำหนัก (คีบตุ๊กตาได้ไม่ได้แปลว่าจะได้รับรางวัล และรางวัลใหญ่มีโอกาสน้อยที่สุด)
+    const PRIZE_POOL = [
+      { id: 'none',       label: 'ไม่ได้รางวัล',  weight: 45, isGrand: false, isNone: true  },
+      { id: 'discount15', label: 'ส่วนลด 15 .-', weight: 26, isGrand: false, isNone: false },
+      { id: 'netflix1d',  label: 'Netflix 1 วัน', weight: 16, isGrand: false, isNone: false },
+      { id: 'discount30', label: 'ส่วนลด 30 .-', weight: 10, isGrand: false, isNone: false },
+      { id: 'grand',      label: 'รางวัลใหญ่',   weight: 3,  isGrand: true,  isNone: false },
+    ];
+
+    // โอกาสที่หัวคีบจะคีบติดจริงเมื่อเล็งตรงตุ๊กตา (0.55 = 55% เพื่อความสมจริงและไม่การันตีทุกสิทธิ์)
+    const CATCH_SUCCESS_RATE = 0.55;
+
+    // คีย์จัดเก็บข้อมูลสิทธิ์ที่ใช้แล้วในเครื่อง (กันรีเฟรชเพื่อรีเซ็ตสิทธิ์)
+    const TOKEN_STORAGE_KEY = 'nudee_store_token_usage_v1';
+    const ADMIN_LINKS_STORAGE_KEY = 'nudee_store_admin_links_v1';
+
+    // 2. ตัวแปรสถานะของเกม
+    const state = {
+      phase: 'IDLE',          // IDLE | DROPPING | GRABBING | LIFTING | MOVING_TO_CHUTE | DROPPING_PRIZE | RESULT
+      clawX: 50,              // ตำแหน่งแนวนอนของหัวคีบ (% ของความกว้างตู้: 13 - 87)
+      clawSwing: 0,           // มุมแกว่งของหัวคีบตามแรงเฉื่อย (องศา)
+      cableHeight: 14,        // ความยาวสายสลิง (px)
+      moveDir: 0,             // ทิศทางการเคลื่อนที่ (-1 ถึง 1)
+      keyboardLeft: false,
+      keyboardRight: false,
+      isDraggingJoy: false,
+      joyPointerId: null,
+      joyCenterX: 0,
+      caughtDoll: null,       // ข้อมูลตุ๊กตาที่คีบได้ในรอบปัจจุบัน
+      lastWonPrize: null,     // รางวัลที่สุ่มได้ล่าสุด
+      catchCount: 0,          // จำนวนครั้งที่คีบได้
+      soundEnabled: true,
+      // สถานะโหมดลิงก์ลูกค้า (จำกัดสิทธิ์)
+      isCustomerMode: false,
+      tokenId: null,
+      tokenTotalCredits: 0,
+      tokenUsedCredits: 0,
+      dolls: DOLL_CONFIGS.map(d => ({ ...d, loaded: false, el: null }))
+    };
+
+    // ขอบเขตรางซ้าย-ขวา (% ของความกว้างตู้กระจก)
+    const MIN_CLAW_X = 13;
+    const MAX_CLAW_X = 87;
+    const CLAW_SPEED_PER_SEC = 42; // % ต่อวินาที
+
+    // อ้างอิง DOM Elements
+    const playfieldEl = document.getElementById('playfield');
+    const dollsLayerEl = document.getElementById('dollsLayer');
+    const clawAssemblyEl = document.getElementById('clawAssembly');
+    const clawPendulumEl = document.getElementById('clawPendulum');
+    const clawCableEl = document.getElementById('clawCable');
+    const clawHeadEl = document.getElementById('clawHead');
+    const joystickZoneEl = document.getElementById('joystickZone');
+    const joystickPivotEl = document.getElementById('joystickPivot');
+    const grabBtnEl = document.getElementById('grabBtn');
+    const statusToastEl = document.getElementById('statusToast');
+    const chutePrizePreviewEl = document.getElementById('chutePrizePreview');
+    const modeLabelEl = document.getElementById('modeLabel');
+    const catchCounterEl = document.getElementById('catchCounter');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const openAdminBtnEl = document.getElementById('openAdminBtn');
+
+    // Modals
+    const winModalEl = document.getElementById('winModal');
+    const winModalSubEl = document.getElementById('winModalSub');
+    const winModalTitleEl = document.getElementById('winModalTitle');
+    const winPrizeShowcaseEl = document.getElementById('winPrizeShowcase');
+    const winPrizeBadgeEl = document.getElementById('winPrizeBadge');
+    const winPrizeCaptionEl = document.getElementById('winPrizeCaption');
+    const winPrizeRewardTextEl = document.getElementById('winPrizeRewardText');
+    const captureProofNoteEl = document.getElementById('captureProofNote');
+    const winPrizeNameEl = document.getElementById('winPrizeName');
+    const playAgainBtnEl = document.getElementById('playAgainBtn');
+    const assetsModalEl = document.getElementById('assetsModal');
+    const openAssetsBtnEl = document.getElementById('openAssetsBtn');
+    const closeAssetsBtnEl = document.getElementById('closeAssetsBtn');
+    const doneAssetsBtnEl = document.getElementById('doneAssetsBtn');
+
+    // Admin Modal Elements
+    const adminModalEl = document.getElementById('adminModal');
+    const closeAdminBtnEl = document.getElementById('closeAdminBtn');
+    const adminCustomerNoteEl = document.getElementById('adminCustomerNote');
+    const adminCreditsPerLinkEl = document.getElementById('adminCreditsPerLink');
+    const adminLinkCountEl = document.getElementById('adminLinkCount');
+    const generateLinksBtnEl = document.getElementById('generateLinksBtn');
+    const generatedLinksListEl = document.getElementById('generatedLinksList');
+    const generatedCountTextEl = document.getElementById('generatedCountText');
+    const copyAllLinksBtnEl = document.getElementById('copyAllLinksBtn');
+    const clearLinksHistoryBtnEl = document.getElementById('clearLinksHistoryBtn');
+    const adminFeedbackMsgEl = document.getElementById('adminFeedbackMsg');
+
+    // ==================== ระบบจัดการสิทธิ์จากลิงก์และหลังบ้าน ====================
+    function getTokenStorage() {
+      try {
+        return JSON.parse(localStorage.getItem(TOKEN_STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTokenStorage(data) {
+      try {
+        localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function getAdminLinksHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(ADMIN_LINKS_STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAdminLinksHistory(list) {
+      try {
+        localStorage.setItem(ADMIN_LINKS_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function encodeTokenPayload(tokenId, credits) {
+      const raw = `${tokenId}|${credits}`;
+      return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeTokenPayload(encoded) {
+      try {
+        const padded = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(padded);
+        const parts = raw.split('|');
+        if (parts.length !== 2) return null;
+        const tokenId = parts[0].trim();
+        const credits = parseInt(parts[1], 10);
+        if (!tokenId || isNaN(credits) || credits < 1 || credits > 100) return null;
+        return { tokenId, credits };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getRemainingCredits() {
+      if (!state.isCustomerMode) return Infinity;
+      return Math.max(0, state.tokenTotalCredits - state.tokenUsedCredits);
+    }
+
+    function updateCreditUI() {
+      if (state.isCustomerMode) {
+        const remaining = getRemainingCredits();
+        modeLabelEl.textContent = '🎟️ สิทธิ์คงเหลือ';
+        catchCounterEl.textContent = `${remaining} / ${state.tokenTotalCredits}`;
+        if (remaining <= 0) {
+          setControlsLocked(true);
+          grabBtnEl.textContent = 'หมดสิทธิ์';
+          grabBtnEl.style.fontSize = '18px';
+        } else {
+          grabBtnEl.textContent = 'GRAB';
+          grabBtnEl.style.fontSize = '24px';
+        }
+      } else {
+        modeLabelEl.textContent = '✨ โหมดทดลองเล่น';
+        catchCounterEl.textContent = `คีบได้ ${state.catchCount}`;
+      }
+    }
+
+    function initCustomerSessionFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const tokenParam = params.get('t');
+      if (!tokenParam) {
+        updateCreditUI();
+        return;
+      }
+
+      const decoded = decodeTokenPayload(tokenParam);
+      if (!decoded) {
+        updateCreditUI();
+        return;
+      }
+
+      // เข้าสู่โหมดลิงก์ลูกค้า: ซ่อนปุ่มหลังบ้านและปุ่มอัปโหลดรูป
+      state.isCustomerMode = true;
+      state.tokenId = decoded.tokenId;
+      state.tokenTotalCredits = decoded.credits;
+
+      openAdminBtnEl.style.display = 'none';
+      openAssetsBtnEl.style.display = 'none';
+
+      const store = getTokenStorage();
+      if (!store[state.tokenId]) {
+        store[state.tokenId] = {
+          total: decoded.credits,
+          used: 0,
+          prizes: [],
+          createdAt: Date.now()
+        };
+        saveTokenStorage(store);
+      }
+
+      // ยึดจำนวนสิทธิ์สูงสุดจากบันทึกเดิมเสมอ เพื่อป้องกันการแก้ URL เพื่อเพิ่มสิทธิ์
+      state.tokenTotalCredits = store[state.tokenId].total;
+      state.tokenUsedCredits = store[state.tokenId].used;
+
+      updateCreditUI();
+
+      if (getRemainingCredits() <= 0) {
+        showToastMessage('สิทธิ์ในลิงก์นี้ถูกใช้ครบแล้ว');
+      }
+    }
+
+    function consumeOneCredit() {
+      if (!state.isCustomerMode || !state.tokenId) return;
+      state.tokenUsedCredits += 1;
+      const store = getTokenStorage();
+      if (!store[state.tokenId]) {
+        store[state.tokenId] = { total: state.tokenTotalCredits, used: state.tokenUsedCredits, prizes: [] };
+      } else {
+        store[state.tokenId].used = state.tokenUsedCredits;
+      }
+      saveTokenStorage(store);
+      updateCreditUI();
+    }
+
+    function recordPlayOutcomeForToken(outcomeLabel, wonPrize) {
+      if (!state.isCustomerMode || !state.tokenId) return;
+      const store = getTokenStorage();
+      if (store[state.tokenId]) {
+        store[state.tokenId].prizes = store[state.tokenId].prizes || [];
+        store[state.tokenId].prizes.push({
+          label: outcomeLabel,
+          won: Boolean(wonPrize),
+          at: Date.now()
+        });
+        saveTokenStorage(store);
+      }
+    }
+
+    function rollRandomPrize() {
+      const totalWeight = PRIZE_POOL.reduce((sum, item) => sum + item.weight, 0);
+      let roll = Math.random() * totalWeight;
+      for (const prize of PRIZE_POOL) {
+        roll -= prize.weight;
+        if (roll <= 0) return prize;
+      }
+      return PRIZE_POOL[0];
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    }
+
+    function showAdminFeedback(msg) {
+      adminFeedbackMsgEl.textContent = msg;
+      adminFeedbackMsgEl.classList.remove('hidden');
+      clearTimeout(adminFeedbackMsgEl._timer);
+      adminFeedbackMsgEl._timer = setTimeout(() => {
+        adminFeedbackMsgEl.classList.add('hidden');
+      }, 2400);
+    }
+
+    function renderAdminLinksList() {
+      const list = getAdminLinksHistory();
+      const usageStore = getTokenStorage();
+      generatedCountTextEl.textContent = list.length;
+
+      if (list.length === 0) {
+        generatedLinksListEl.innerHTML = '<div class="text-xs text-sky-500 text-center py-4">ยังไม่มีลิงก์ที่สร้าง</div>';
+        return;
+      }
+
+      generatedLinksListEl.innerHTML = '';
+      list.forEach((item) => {
+        const usage = usageStore[item.tokenId];
+        const used = usage ? usage.used : 0;
+        const remain = Math.max(0, item.credits - used);
+        const statusText = remain > 0 ? `เหลือ ${remain}/${item.credits} สิทธิ์` : 'ใช้ครบแล้ว';
+        const statusColor = remain > 0 ? 'text-emerald-600' : 'text-rose-500';
+
+        // สรุปผลรางวัลของลิงก์นี้ (บอกว่าใครได้รางวัลอะไร หรือไม่ได้รางวัล)
+        const historyList = (usage && Array.isArray(usage.prizes)) ? usage.prizes : [];
+        let resultHtml = '';
+        if (used === 0) {
+          resultHtml = '<div class="text-[11px] text-slate-400 mt-1.5">ผลรางวัล: ยังไม่ได้เริ่มเล่น</div>';
+        } else {
+          const wonItems = historyList.filter(p => p.won !== false && p.label && !p.label.startsWith('ไม่ได้รางวัล'));
+          if (wonItems.length > 0) {
+            const tags = historyList.map((p, idx) => {
+              const isWin = p.won !== false && p.label && !p.label.startsWith('ไม่ได้รางวัล');
+              const cls = isWin
+                ? 'bg-amber-100 text-amber-800 border-amber-300'
+                : 'bg-slate-100 text-slate-500 border-slate-200';
+              const icon = p.label === 'รางวัลใหญ่' ? '👑' : (isWin ? '🎁' : '•');
+              return `<span class="inline-block border ${cls} rounded-full px-2 py-0.5 text-[10px] font-semibold mr-1 mb-1">ครั้งที่ ${idx + 1}: ${icon} ${p.label}</span>`;
+            }).join('');
+            resultHtml = `<div class="mt-1.5"><div class="text-[11px] font-semibold text-sky-700 mb-1">ผลรางวัล:</div><div>${tags}</div></div>`;
+          } else {
+            resultHtml = `<div class="mt-1.5"><span class="inline-block bg-rose-50 text-rose-600 border border-rose-200 rounded-full px-2 py-0.5 text-[10px] font-semibold">❌ ไม่ได้รางวัล (เล่นแล้ว ${used} ครั้ง)</span></div>`;
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = 'link-item-card';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-semibold text-sky-800 truncate">${item.note || 'ลูกค้า'} (${item.credits} สิทธิ์)</span>
+            <span class="text-[11px] font-semibold ${statusColor} shrink-0">${statusText}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" readonly value="${item.url}" class="admin-input py-1 px-2 text-[11px]" />
+            <button type="button" class="upload-label-btn shrink-0 copy-single-link-btn">คัดลอก</button>
+          </div>
+          ${resultHtml}
+        `;
+        card.querySelector('.copy-single-link-btn').addEventListener('click', () => {
+          copyTextToClipboard(item.url);
+          showAdminFeedback('คัดลอกลิงก์เรียบร้อยแล้ว!');
+        });
+        generatedLinksListEl.appendChild(card);
+      });
+    }
+
+    // ==================== ระบบเสียงเอฟเฟกต์ (Web Audio API) ====================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      press() { playTone(520, 0.08, 'triangle', 0.1); playTone(680, 0.09, 'triangle', 0.08, 0.05); },
+      drop()  { playTone(380, 0.12, 'sine', 0.06); playTone(310, 0.14, 'sine', 0.05, 0.1); },
+      grab()  { playTone(440, 0.09, 'triangle', 0.09); },
+      win()   {
+        playTone(523.25, 0.14, 'triangle', 0.11, 0);
+        playTone(659.25, 0.14, 'triangle', 0.11, 0.11);
+        playTone(783.99, 0.16, 'triangle', 0.12, 0.22);
+        playTone(1046.5, 0.28, 'triangle', 0.13, 0.34);
+      },
+      miss()  {
+        playTone(360, 0.14, 'sine', 0.08, 0);
+        playTone(280, 0.20, 'sine', 0.08, 0.13);
+      }
+    };
+
+    // ==================== การสร้างและแสดงผลตุ๊กตาทั้ง 7 ตัว ====================
+    function createDollContent(doll) {
+      const wrapper = document.createElement('div');
+      wrapper.style.width = '100%';
+      wrapper.style.height = '100%';
+      wrapper.style.display = 'flex';
+      wrapper.style.alignItems = 'flex-end';
+      wrapper.style.justifyContent = 'center';
+
+      const img = document.createElement('img');
+      img.src = doll.src;
+      img.alt = doll.name;
+      img.draggable = false;
+
+      img.onload = () => {
+        doll.loaded = true;
+      };
+
+      img.onerror = () => {
+        doll.loaded = false;
+        // หากยังไม่ได้วางไฟล์ PNG จริงในโฟลเดอร์ assets ให้แสดงกรอบระบุชื่อไฟล์แทนโดยไม่วาดตัวละครทับ
+        wrapper.innerHTML = `
+          <div class="doll-fallback">
+            <span>🎁</span>
+            <span>${doll.name}</span>
+            <span style="font-size:9px;opacity:0.75;">doll-${doll.id}.png</span>
+          </div>
+        `;
+      };
+
+      wrapper.appendChild(img);
+      return wrapper;
+    }
+
+    function renderDolls() {
+      dollsLayerEl.innerHTML = '';
+      state.dolls.forEach((doll) => {
+        const el = document.createElement('div');
+        el.className = 'doll-item';
+        el.dataset.dollId = doll.id;
+        el.style.left = `${doll.x}%`;
+        el.style.bottom = `${doll.bottom}px`;
+        el.style.width = `${doll.size}px`;
+        el.style.height = `${doll.size}px`;
+        el.style.zIndex = doll.z;
+        el.style.transform = `translateX(-50%) rotate(${doll.tilt || 0}deg)`;
+
+        el.appendChild(createDollContent(doll));
+        dollsLayerEl.appendChild(el);
+        doll.el = el;
+      });
+    }
+
+    // ตรวจสอบการโหลดภาพตกแต่ง (มาสคอต ผีเสื้อ เห็ด)
+    function initDecorImages() {
+      const mascotImg = document.getElementById('mascotImg');
+      mascotImg.onerror = () => {
+        mascotImg.style.display = 'none';
+      };
+      mascotImg.onload = () => {
+        mascotImg.style.display = 'block';
+      };
+
+      ['decorButterfly1', 'decorButterfly2', 'decorMushroom1', 'decorMushroom2'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.onload = () => { el.style.opacity = '1'; };
+        el.onerror = () => { el.style.opacity = '0'; };
+      });
+    }
+
+    // ==================== การอัปเดตตำแหน่งหัวคีบ ====================
+    function updateClawVisual() {
+      clawAssemblyEl.style.left = `${state.clawX}%`;
+      clawCableEl.style.height = `${state.cableHeight}px`;
+      if (clawPendulumEl) {
+        clawPendulumEl.style.transform = `rotate(${state.clawSwing.toFixed(2)}deg)`;
+      }
+      joystickZoneEl.setAttribute('aria-valuenow', Math.round(state.clawX));
+    }
+
+    function setControlsLocked(locked) {
+      grabBtnEl.disabled = locked;
+      joystickZoneEl.classList.toggle('disabled', locked);
+      if (locked) {
+        state.moveDir = 0;
+        joystickPivotEl.style.transform = 'translateX(-50%) rotate(0deg)';
+      }
+    }
+
+    // ==================== ระบบควบคุมคันโยก (Touch / Mouse) และคีย์บอร์ด ====================
+    function handleJoystickMove(clientX) {
+      if (state.phase !== 'IDLE') return;
+      const dx = clientX - state.joyCenterX;
+      const maxPull = 36;
+      const clamped = Math.max(-maxPull, Math.min(maxPull, dx));
+      const ratio = clamped / maxPull; // -1 ถึง 1
+
+      // กำหนด deadzone เล็กน้อยให้คุมง่าย
+      state.moveDir = Math.abs(ratio) < 0.12 ? 0 : ratio;
+      const tiltDeg = ratio * 28;
+      joystickPivotEl.style.transform = `translateX(-50%) rotate(${tiltDeg}deg)`;
+    }
+
+    joystickZoneEl.addEventListener('pointerdown', (e) => {
+      if (state.phase !== 'IDLE') return;
+      e.preventDefault();
+      state.isDraggingJoy = true;
+      state.joyPointerId = e.pointerId;
+      const rect = joystickZoneEl.getBoundingClientRect();
+      state.joyCenterX = rect.left + rect.width / 2;
+      joystickZoneEl.setPointerCapture(e.pointerId);
+      handleJoystickMove(e.clientX);
+    });
+
+    joystickZoneEl.addEventListener('pointermove', (e) => {
+      if (!state.isDraggingJoy || e.pointerId !== state.joyPointerId) return;
+      e.preventDefault();
+      handleJoystickMove(e.clientX);
+    });
+
+    function releaseJoystick(e) {
+      if (!state.isDraggingJoy) return;
+      if (e && state.joyPointerId !== null && e.pointerId !== state.joyPointerId) return;
+      state.isDraggingJoy = false;
+      state.joyPointerId = null;
+      state.moveDir = 0;
+      joystickPivotEl.style.transform = 'translateX(-50%) rotate(0deg)';
+    }
+
+    joystickZoneEl.addEventListener('pointerup', releaseJoystick);
+    joystickZoneEl.addEventListener('pointercancel', releaseJoystick);
+
+    // รองรับคีย์บอร์ดบนคอมพิวเตอร์ (ลูกศรซ้าย-ขวา และ Space/Enter)
+    window.addEventListener('keydown', (e) => {
+      if (assetsModalEl.classList.contains('open') || adminModalEl.classList.contains('open')) return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        if (state.phase === 'IDLE') {
+          e.preventDefault();
+          state.keyboardLeft = true;
+          joystickPivotEl.style.transform = 'translateX(-50%) rotate(-24deg)';
+        }
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        if (state.phase === 'IDLE') {
+          e.preventDefault();
+          state.keyboardRight = true;
+          joystickPivotEl.style.transform = 'translateX(-50%) rotate(24deg)';
+        }
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        if (winModalEl.classList.contains('open')) {
+          e.preventDefault();
+          closeWinModalAndReset();
+        } else if (state.phase === 'IDLE') {
+          e.preventDefault();
+          triggerGrabSequence();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        state.keyboardLeft = false;
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        state.keyboardRight = false;
+      }
+      if (!state.isDraggingJoy && !state.keyboardLeft && !state.keyboardRight) {
+        joystickPivotEl.style.transform = 'translateX(-50%) rotate(0deg)';
+      }
+    });
+
+    // ปุ่ม GRAB (แตะครั้งเดียวลงทันที และกันการกดซ้ำระหว่างแอนิเมชัน)
+    grabBtnEl.addEventListener('click', () => {
+      if (state.phase !== 'IDLE') return;
+      triggerGrabSequence();
+    });
+
+    // ==================== ระบบคิดผลการคีบและแอนิเมชัน ====================
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function animateValue(from, to, durationMs, onUpdate) {
+      return new Promise((resolve) => {
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / durationMs);
+          // Smooth easeInOutQuad
+          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          onUpdate(from + (to - from) * eased);
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            resolve();
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    /**
+     * ค้นหาตุ๊กตาที่ตรงกับตำแหน่งหัวคีบจริง (มีระยะเผื่อเล็กน้อยให้เล่นสนุกและยุติธรรม)
+     */
+    function findTargetDoll() {
+      const pfWidth = playfieldEl.clientWidth;
+      const clawCenterPx = (state.clawX / 100) * pfWidth;
+
+      let bestDoll = null;
+      let bestDist = Infinity;
+
+      state.dolls.forEach((doll) => {
+        const dollCenterPx = (doll.x / 100) * pfWidth;
+        const dist = Math.abs(clawCenterPx - dollCenterPx);
+        // ระยะเผื่อประมาณ 42% ของขนาดตุ๊กตา (ต้องเล็งใกล้ตัวตุ๊กตาจริง)
+        const hitTolerancePx = doll.size * 0.44;
+        if (dist <= hitTolerancePx && dist < bestDist) {
+          bestDist = dist;
+          bestDoll = doll;
+        }
+      });
+
+      return bestDoll;
+    }
+
+    function showToastMessage(text) {
+      statusToastEl.textContent = text;
+      statusToastEl.classList.add('show');
+      clearTimeout(statusToastEl._timer);
+      statusToastEl._timer = setTimeout(() => {
+        statusToastEl.classList.remove('show');
+      }, 1550);
+    }
+
+    function showMissToast() {
+      showToastMessage('ลองอีกครั้งนะ');
+    }
+
+    async function triggerGrabSequence() {
+      if (state.phase !== 'IDLE') return;
+
+      // ตรวจสอบสิทธิ์คงเหลือกรณีเปิดผ่านลิงก์ลูกค้า
+      if (state.isCustomerMode && getRemainingCredits() <= 0) {
+        showToastMessage('สิทธิ์ในลิงก์นี้หมดแล้ว');
+        setControlsLocked(true);
+        return;
+      }
+
+      // หักสิทธิ์ทันทีเมื่อกด GRAB เพื่อกันการรีเฟรชหนีกลางทาง
+      consumeOneCredit();
+
+      // ล็อกปุ่มและคันโยกทันทีเพื่อกันการกดซ้ำ
+      state.phase = 'DROPPING';
+      setControlsLocked(true);
+      chutePrizePreviewEl.classList.remove('dropped');
+      sfx.press();
+
+      const pfHeight = playfieldEl.clientHeight;
+      const targetDoll = findTargetDoll();
+
+      // คำนวณระยะลงของสายสลิงให้ลงถึงระดับตุ๊กตาจริง
+      const dollTargetBottom = targetDoll ? targetDoll.bottom : 14;
+      const maxDropHeight = Math.max(95, pfHeight - 115 - dollTargetBottom);
+
+      // 1. อ้าขาหนีบและค่อยๆ หย่อนหัวคีบลง
+      clawHeadEl.classList.remove('closed');
+      clawHeadEl.classList.add('open');
+      state.clawSwing = 0;
+      sfx.drop();
+
+      await animateValue(14, maxDropHeight, 680, (val) => {
+        state.cableHeight = val;
+        updateClawVisual();
+      });
+
+      // 2. หนีบตุ๊กตา (ขยับตุ๊กตาเล็กน้อยตอนขาหนีบสัมผัสเพื่อความสมจริง)
+      state.phase = 'GRABBING';
+      clawHeadEl.classList.remove('open');
+      clawHeadEl.classList.add('closed');
+      sfx.grab();
+      if (targetDoll && targetDoll.el) {
+        targetDoll.el.style.transform = `translateX(-50%) rotate(${(targetDoll.tilt || 0) * -1}deg) scale(0.96, 1.03)`;
+      }
+      await wait(320);
+
+      // 3. ยกหัวคีบกลับขึ้น (สุ่มโอกาสคีบติด ไม่การันตีว่าทุกคนหรือทุกสิทธิ์จะได้รางวัล)
+      state.phase = 'LIFTING';
+      const didCatchSuccessfully = Boolean(targetDoll) && (Math.random() < CATCH_SUCCESS_RATE);
+      state.caughtDoll = didCatchSuccessfully ? targetDoll : null;
+
+      if (state.caughtDoll && state.caughtDoll.el) {
+        const dollEl = state.caughtDoll.el;
+        dollEl.style.zIndex = 9;
+        dollEl.classList.add('lifted', 'swaying');
+        const startBottom = state.caughtDoll.bottom;
+        const startX = state.caughtDoll.x;
+
+        // ดึงตุ๊กตาให้ตรงกลางหัวคีบตอนยกขึ้นพร้อมน้ำหนักหน่วงเล็กน้อย
+        await animateValue(maxDropHeight, 14, 780, (val) => {
+          state.cableHeight = val;
+          updateClawVisual();
+          const liftProgress = (maxDropHeight - val) / (maxDropHeight - 14);
+          const liftedBottom = startBottom + (maxDropHeight - val);
+          const alignedX = startX + (state.clawX - startX) * Math.min(1, liftProgress * 2.5);
+          dollEl.style.bottom = `${liftedBottom}px`;
+          dollEl.style.left = `${alignedX}%`;
+        });
+
+        // 4. เลื่อนหัวคีบพร้อมตุ๊กตาไปยังแนวกึ่งกลางเหนือช่องรับตุ๊กตา (x = 50%)
+        state.phase = 'MOVING_TO_CHUTE';
+        const fromX = state.clawX;
+        const chuteX = 50;
+        const moveDuration = Math.max(300, Math.abs(chuteX - fromX) * 14);
+        const swingDir = chuteX >= fromX ? -1 : 1;
+
+        await animateValue(fromX, chuteX, moveDuration, (val) => {
+          state.clawX = val;
+          const progress = Math.abs(val - fromX) / Math.max(1, Math.abs(chuteX - fromX));
+          state.clawSwing = Math.sin(progress * Math.PI) * 5.5 * swingDir;
+          updateClawVisual();
+          dollEl.style.left = `${val}%`;
+        });
+        state.clawSwing = 0;
+        updateClawVisual();
+
+        // 5. เปิดขาหนีบปล่อยตุ๊กตาตกลงช่องรับ
+        state.phase = 'DROPPING_PRIZE';
+        clawHeadEl.classList.remove('closed');
+        clawHeadEl.classList.add('open');
+        dollEl.classList.remove('swaying');
+
+        const currentBottom = parseFloat(dollEl.style.bottom) || 140;
+        await animateValue(currentBottom, -90, 420, (val) => {
+          dollEl.style.bottom = `${val}px`;
+        });
+        dollEl.style.opacity = '0';
+
+        // แสดงตุ๊กตาตกลงในช่องรับด้านล่างตู้
+        chutePrizePreviewEl.innerHTML = '';
+        chutePrizePreviewEl.appendChild(createDollContent(state.caughtDoll));
+        requestAnimationFrame(() => {
+          chutePrizePreviewEl.classList.add('dropped');
+        });
+
+        clawHeadEl.classList.remove('open');
+        state.catchCount += 1;
+
+        // สุ่มผลรางวัล (คีบได้ตุ๊กตาก็มีโอกาสไม่ได้รางวัล และรางวัลใหญ่โอกาสน้อยที่สุด)
+        const rolledOutcome = rollRandomPrize();
+        state.lastWonPrize = rolledOutcome;
+
+        if (rolledOutcome.isNone) {
+          sfx.miss();
+          recordPlayOutcomeForToken('ไม่ได้รางวัล', false);
+        } else {
+          sfx.win();
+          recordPlayOutcomeForToken(rolledOutcome.label, true);
+        }
+        updateCreditUI();
+
+        await wait(520);
+
+        // 6. แสดงหน้าต่างสรุปผล
+        state.phase = 'RESULT';
+        showWinModal(state.caughtDoll, rolledOutcome);
+      } else if (targetDoll && targetDoll.el) {
+        // กรณีเล็งตรงแต่คีบหลุดกลางทาง (ยกขึ้นแล้วร่วงกลับลงพื้นพร้อมแรงเด้งสมจริง)
+        const dollEl = targetDoll.el;
+        const startBottom = targetDoll.bottom;
+        const slipHeight = 52;
+        dollEl.classList.add('lifted');
+
+        await animateValue(maxDropHeight, maxDropHeight - slipHeight, 320, (val) => {
+          state.cableHeight = val;
+          updateClawVisual();
+          dollEl.style.bottom = `${startBottom + (maxDropHeight - val)}px`;
+        });
+
+        // ตุ๊กตาหลุดร่วงกลับลงพื้นตู้แล้วเด้งเบาๆ
+        clawHeadEl.classList.remove('closed');
+        clawHeadEl.classList.add('open');
+        dollEl.classList.remove('lifted');
+        (async () => {
+          await animateValue(startBottom + slipHeight, startBottom, 240, (val) => {
+            dollEl.style.bottom = `${val}px`;
+          });
+          await animateValue(startBottom, startBottom + 8, 90, (val) => {
+            dollEl.style.bottom = `${val}px`;
+          });
+          await animateValue(startBottom + 8, startBottom, 90, (val) => {
+            dollEl.style.bottom = `${val}px`;
+          });
+          dollEl.style.transform = `translateX(-50%) rotate(${targetDoll.tilt || 0}deg)`;
+        })();
+
+        await animateValue(maxDropHeight - slipHeight, 14, 500, (val) => {
+          state.cableHeight = val;
+          updateClawVisual();
+        });
+
+        clawHeadEl.classList.remove('open');
+        sfx.miss();
+        recordPlayOutcomeForToken('ไม่ได้รางวัล (คีบหลุด)', false);
+        showMissToast();
+
+        await wait(450);
+        state.phase = 'IDLE';
+        if (getRemainingCredits() > 0) {
+          setControlsLocked(false);
+        } else {
+          updateCreditUI();
+        }
+      } else {
+        // กรณีคีบพลาดไม่โดนตุ๊กตา: ยกหัวคีบเปล่ากลับขึ้นแล้วแสดงข้อความ "ลองอีกครั้งนะ"
+        await animateValue(maxDropHeight, 14, 620, (val) => {
+          state.cableHeight = val;
+          updateClawVisual();
+        });
+
+        clawHeadEl.classList.remove('closed');
+        sfx.miss();
+        recordPlayOutcomeForToken('ไม่ได้รางวัล (คีบพลาด)', false);
+        showMissToast();
+
+        await wait(450);
+        state.phase = 'IDLE';
+        if (getRemainingCredits() > 0) {
+          setControlsLocked(false);
+        } else {
+          updateCreditUI();
+        }
+      }
+    }
+
+    function showWinModal(doll, prize) {
+      winPrizeShowcaseEl.innerHTML = '';
+      winPrizeShowcaseEl.appendChild(createDollContent(doll));
+
+      winPrizeBadgeEl.classList.remove('grand-prize', 'no-prize');
+
+      if (prize.isNone) {
+        winModalSubEl.textContent = '🧸 คีบตุ๊กตาได้แล้ว แต่...';
+        winModalTitleEl.textContent = 'เสียใจด้วยนะ รอบนี้ไม่ได้รางวัล';
+        winPrizeCaptionEl.textContent = 'ผลการสุ่ม';
+        winPrizeRewardTextEl.textContent = 'ไม่ได้รางวัล ลองใหม่อีกครั้งนะ';
+        winPrizeBadgeEl.classList.add('no-prize');
+        captureProofNoteEl.style.display = 'none';
+      } else {
+        winModalSubEl.textContent = prize.isGrand ? '✨ แจ็คพอตแตก! ยินดีด้วย ✨' : '🎉 ยินดีด้วย! คีบได้แล้ว';
+        winModalTitleEl.textContent = 'ตุ๊กตาจาก Nudee Store';
+        winPrizeCaptionEl.textContent = 'รางวัลที่สุ่มได้';
+        winPrizeRewardTextEl.textContent = prize.isGrand ? `👑 ${prize.label}!` : `🎁 ${prize.label}`;
+        if (prize.isGrand) winPrizeBadgeEl.classList.add('grand-prize');
+        captureProofNoteEl.style.display = 'block';
+      }
+
+      const remain = getRemainingCredits();
+      if (state.isCustomerMode) {
+        winPrizeNameEl.textContent = remain > 0
+          ? `เหลือสิทธิ์เล่นอีก ${remain} ครั้ง`
+          : 'ใช้สิทธิ์ครบตามจำนวนแล้ว ขอบคุณที่ร่วมสนุกค่ะ';
+        playAgainBtnEl.textContent = remain > 0 ? 'เล่นต่อ (ใช้สิทธิ์ถัดไป)' : 'ปิดหน้าต่าง';
+      } else {
+        winPrizeNameEl.textContent = `คีบได้จาก ${doll.name}`;
+        playAgainBtnEl.textContent = 'เล่นอีกครั้ง';
+      }
+
+      winModalEl.classList.add('open');
+    }
+
+    function closeWinModalAndReset() {
+      winModalEl.classList.remove('open');
+      // คืนตำแหน่งตุ๊กตาตัวที่คีบได้กลับเข้าตู้
+      if (state.caughtDoll && state.caughtDoll.el) {
+        const d = state.caughtDoll;
+        d.el.classList.remove('lifted', 'swaying');
+        d.el.style.left = `${d.x}%`;
+        d.el.style.bottom = `${d.bottom}px`;
+        d.el.style.zIndex = d.z;
+        d.el.style.opacity = '1';
+        d.el.style.transform = `translateX(-50%) rotate(${d.tilt || 0}deg)`;
+      }
+      state.caughtDoll = null;
+      state.phase = 'IDLE';
+      if (getRemainingCredits() > 0) {
+        setControlsLocked(false);
+      } else {
+        setControlsLocked(true);
+        updateCreditUI();
+      }
+    }
+
+    playAgainBtnEl.addEventListener('click', closeWinModalAndReset);
+
+    // ==================== ลูปอัปเดตการเคลื่อนที่ของหัวคีบอย่างนุ่มนวล ====================
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (state.phase === 'IDLE') {
+        let dir = state.moveDir;
+        if (state.keyboardLeft && !state.keyboardRight) dir = -1;
+        else if (state.keyboardRight && !state.keyboardLeft) dir = 1;
+
+        if (dir !== 0) {
+          state.clawX = Math.max(
+            MIN_CLAW_X,
+            Math.min(MAX_CLAW_X, state.clawX + dir * CLAW_SPEED_PER_SEC * dt)
+          );
+          // หัวคีบแกว่งต้านทิศการเคลื่อนที่เล็กน้อยเพื่อความสมจริง
+          const targetSwing = -dir * 7;
+          state.clawSwing += (targetSwing - state.clawSwing) * Math.min(1, dt * 10);
+          updateClawVisual();
+        } else if (Math.abs(state.clawSwing) > 0.05) {
+          state.clawSwing *= Math.max(0, 1 - dt * 10);
+          if (Math.abs(state.clawSwing) <= 0.05) state.clawSwing = 0;
+          updateClawVisual();
+        }
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==================== ปุ่มเปิด-ปิดเสียง และระบบใส่ไฟล์ PNG ต้นฉบับ ====================
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundToggleBtn.textContent = state.soundEnabled ? '🔊 เสียง' : '🔇 ปิดเสียง';
+      if (state.soundEnabled) sfx.press();
+    });
+
+    openAssetsBtnEl.addEventListener('click', () => assetsModalEl.classList.add('open'));
+    closeAssetsBtnEl.addEventListener('click', () => assetsModalEl.classList.remove('open'));
+    doneAssetsBtnEl.addEventListener('click', () => assetsModalEl.classList.remove('open'));
+
+    // ระบบหลังบ้านสร้างลิงก์
+    openAdminBtnEl.addEventListener('click', () => {
+      renderAdminLinksList();
+      adminModalEl.classList.add('open');
+    });
+    closeAdminBtnEl.addEventListener('click', () => adminModalEl.classList.remove('open'));
+
+    generateLinksBtnEl.addEventListener('click', () => {
+      const credits = Math.max(1, Math.min(50, parseInt(adminCreditsPerLinkEl.value, 10) || 1));
+      const count = Math.max(1, Math.min(50, parseInt(adminLinkCountEl.value, 10) || 1));
+      const note = (adminCustomerNoteEl.value || '').trim();
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const history = getAdminLinksHistory();
+      const newlyCreated = [];
+
+      for (let i = 0; i < count; i++) {
+        const randPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const tokenId = `ND${Date.now().toString(36).slice(-4).toUpperCase()}${randPart}`;
+        const encoded = encodeTokenPayload(tokenId, credits);
+        const url = `${baseUrl}?t=${encoded}`;
+        newlyCreated.push({
+          tokenId,
+          credits,
+          note: count > 1 && note ? `${note} #${i + 1}` : note,
+          url,
+          createdAt: Date.now()
+        });
+      }
+
+      saveAdminLinksHistory([...newlyCreated, ...history]);
+      renderAdminLinksList();
+      showAdminFeedback(`สร้างลิงก์สำเร็จ ${count} ลิงก์ (ลิงก์ละ ${credits} สิทธิ์)`);
+    });
+
+    copyAllLinksBtnEl.addEventListener('click', () => {
+      const list = getAdminLinksHistory();
+      if (list.length === 0) return;
+      const text = list.map((item, idx) => `${idx + 1}. ${item.note ? item.note + ' ' : ''}(${item.credits} สิทธิ์): ${item.url}`).join('\n');
+      copyTextToClipboard(text);
+      showAdminFeedback(`คัดลอกทั้งหมด ${list.length} ลิงก์แล้ว!`);
+    });
+
+    clearLinksHistoryBtnEl.addEventListener('click', () => {
+      saveAdminLinksHistory([]);
+      renderAdminLinksList();
+      showAdminFeedback('ล้างรายการประวัติลิงก์แล้ว');
+    });
+
+    // เลือกไฟล์ตุ๊กตา PNG หลายไฟล์พร้อมกัน
+    document.getElementById('multiDollInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []).slice(0, state.dolls.length);
+      if (files.length === 0) return;
+      files.forEach((file, index) => {
+        const url = URL.createObjectURL(file);
+        state.dolls[index].src = url;
+        state.dolls[index].name = file.name.replace(/\.[^/.]+$/, '');
+      });
+      renderDolls();
+    });
+
+    // เลือกไฟล์มาสคอต
+    document.getElementById('mascotInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const mascotImg = document.getElementById('mascotImg');
+      mascotImg.src = URL.createObjectURL(file);
+    });
+
+    // เลือกไฟล์ผีเสื้อ
+    document.getElementById('butterflyInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById('decorButterfly1').src = url;
+      document.getElementById('decorButterfly2').src = url;
+    });
+
+    // เลือกไฟล์เห็ด
+    document.getElementById('mushroomInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById('decorMushroom1').src = url;
+      document.getElementById('decorMushroom2').src = url;
+    });
+
+    // ==================== เริ่มต้นเกมเมื่อโหลดหน้าเสร็จ ====================
+    window.onload = function () {
+      initDecorImages();
+      renderDolls();
+      initCustomerSessionFromURL();
+      updateClawVisual();
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
